@@ -16,8 +16,11 @@ def _database_url() -> str:
         # Local development only. Production always uses PostgreSQL.
         return "sqlite:///dev.db"
     # Render gives "postgres://..." but SQLAlchemy needs "postgresql://..."
-    if url.startswith("postgres://"):
-        url = url.replace("postgres://", "postgresql://", 1)
+    # Always use the psycopg2 driver (the one in requirements.txt), whatever form the provider gives
+    for prefix in ("postgres://", "postgresql+psycopg://", "postgresql://"):
+        if url.startswith(prefix):
+            url = "postgresql+psycopg2://" + url[len(prefix):]
+            break
     return url
 
 
